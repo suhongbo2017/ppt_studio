@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>PPT Studio · pptx skill 可视化</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%230F1A33'/%3E%3Crect x='3' y='3' width='6' height='6' fill='%23F2B33D'/%3E%3C/svg%3E" />
+<link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <span class="mark"></span>
+    <div class="brand-txt">
+      <strong>PPT Studio</strong>
+      <em>pptx skill · 结构化排版引擎</em>
+    </div>
+  </div>
+  <div class="top-actions">
+    <select id="presetSelect" class="mini" title="载入示例"></select>
+    <button id="btnMd" class="ghost" title="粘贴 Markdown 大纲，自动拆页">导入 MD</button>
+    <button id="btnTpl" class="ghost" title="上传 .pptx，提取它的配色与字体">模板</button>
+    <button id="btnExportCfg" class="ghost" title="把当前配置导出为 JSON">导出配置</button>
+    <button id="btnReset" class="ghost">清空</button>
+    <button id="btnGen" class="primary">生成预览 <kbd>Ctrl ↵</kbd></button>
+  </div>
+</header>
+
+<main>
+  <aside class="panel">
+    <section class="group">
+      <h3>主题色板</h3>
+      <div id="swatches" class="swatches"></div>
+    </section>
+
+    <section class="group">
+      <h3>版式皮肤</h3>
+      <div id="skins" class="skins"></div>
+    </section>
+
+    <section class="group">
+      <h3>封面</h3>
+      <label class="field"><span>主标题</span><input data-k="title" placeholder="一句话结论，而不是「关于 XX」" /></label>
+      <label class="field"><span>副标题</span><input data-k="subtitle" placeholder="补充一句判断或范围" /></label>
+      <div class="row2">
+        <label class="field"><span>眉标</span><input data-k="eyebrow" placeholder="内部技术分享 · 2026" /></label>
+        <label class="field"><span>汇报人</span><input data-k="presenter" placeholder="团队 / 姓名" /></label>
+      </div>
+      <label class="field"><span>标签（逗号分隔，最多 3 个）</span><input data-k="chips" placeholder="语音识别, 时间轴对齐, 结构化笔记" /></label>
+      <label class="field"><span>收尾语（结论页）</span><input data-k="closing" placeholder="问题与讨论" /></label>
+    </section>
+
+    <section class="group">
+      <div class="group-head">
+        <h3>内容页 <span id="count" class="pill">0 段</span></h3>
+        <select id="addType" class="mini"></select>
+      </div>
+      <div id="blocks"></div>
+      <p class="tip">竖线 <code>|</code> 分隔字段，一行一条。多行文本支持换行。</p>
+    </section>
+  </aside>
+
+  <section class="stage">
+    <div class="stage-head">
+      <div id="status" class="status">尚未生成</div>
+      <div class="dl">
+        <a id="dlPptx" class="ghost disabled">下载 .pptx</a>
+        <a id="dlPdf" class="ghost disabled">PDF</a>
+      </div>
+    </div>
+    <div id="thumbs" class="thumbs hidden"></div>
+    <div id="empty" class="empty">
+      <span class="dot"></span>
+      <p>左侧填内容，点「生成预览」</p>
+      <small>生成会调用本机 PowerPoint 渲染每页图片，通常 2–4 秒</small>
+    </div>
+  </section>
+</main>
+
+<div id="lightbox" class="lightbox hidden"><img alt="slide" /></div>
+
+<div id="modal" class="modal hidden">
+  <div class="modal-box">
+    <header>
+      <h2 id="modalTitle">标题</h2>
+      <button id="modalClose" class="icon-btn" title="关闭">✕</button>
+    </header>
+    <div id="modalBody" class="modal-body"></div>
+    <footer>
+      <span id="modalHint" class="modal-hint"></span>
+      <button id="modalOk" class="primary">确定</button>
+    </footer>
+  </div>
+</div>
+
+<input type="file" id="tplFile" accept=".pptx,application/vnd.openxmlformats-officedocument.presentationml.presentation" hidden />
+
+<script src="/markdown.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>
