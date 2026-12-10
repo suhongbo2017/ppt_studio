@@ -112,7 +112,7 @@ async function handleGenerate(req, res) {
     fs.mkdirSync(dir, { recursive: true });
     const { pres, count } = build(cfg);
     await pres.writeFile({ fileName: pptxPath });
-    const slides = await render(pptxPath, pngDir, pdfPath);
+    const slides = await render({ cfg, pptxPath, outDir: pngDir, pdfPath });
     json(res, 200, {
       id,
       count,

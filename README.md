@@ -3,7 +3,7 @@
 把 `pptx` skill 的排版能力从「让 AI 写脚本」变成「在页面上填表」。
 
 ```
-内容（表单 / Markdown） → 版式引擎（皮肤 × 色板） → PowerPoint 渲染 → 网页预览 → 下载 .pptx / PDF
+内容（表单 / Markdown） → 版式引擎（皮肤 × 色板） → 渲染预览（PowerPoint COM / 无头 Chrome） → 网页预览 → 下载 .pptx / PDF
 ```
 
 ## 启动
@@ -23,7 +23,7 @@ node server.js          # 或双击 start.cmd（会自动打开浏览器）
 1. **选色板**：5 套内置（可再叠加"模板取色"）。
 2. **选皮肤**：4 种版式皮肤，决定卡片和标题的性格（见下）。
 3. **填内容**：封面 + 内容页；或点「导入 MD」直接贴大纲。
-4. **生成预览**：`Ctrl + Enter`，约 3–8 秒（PowerPoint 渲染），缩略图可点开大图。
+4. **生成预览**：`Ctrl + Enter`，约 2–8 秒（装了 PowerPoint 走 COM；否则用本机 Chrome/Edge 无头渲染），缩略图可点开大图。
 5. **下载**：右上角 `.pptx` / `PDF`。
 
 配置自动存 localStorage；「导出配置」可存 JSON 备份。
@@ -120,10 +120,12 @@ ppt-studio/
 │   ├── slides.js          # 版式引擎：9 种页面原型
 │   ├── deck.js            # 文本配置 → 结构化 deck → pptxgenjs
 │   ├── template.js        # pptx 解包取色 + 字体提取
-│   ├── preview.js         # PowerPoint COM 渲染 PNG/PDF（串行队列）
+│   ├── preview.js         # 预览调度：Office 探测 → COM 或浏览器渲染（串行队列）
+│   ├── html-deck.js       # 无 Office 路径：同一版式引擎 → HTML（截图/PDF 源）
+│   ├── browser.js         # 定位本机 Chrome / Edge
 │   └── presets.js         # 内置示例（也是字段格式说明书）
 ├── scripts/
-│   ├── export.ps1         # 逐页导出 PNG + PDF
+│   ├── export.ps1         # 有 Office 时逐页导出 PNG + PDF（先探测 ProgID）
 │   ├── ui-check.js        # UI 自检：自动点生成并截图
 │   └── md-check.js        # Markdown 导入 + 模板取色端到端自检
 ├── public/                # 页面（原生 HTML/CSS/JS，无构建）
@@ -165,20 +167,15 @@ node scripts/md-check.js                                        # MD 导入 → 
 |---|---|
 | `pptxgenjs` | 生成 pptx |
 | `jszip` | 解包 pptx 读主题 |
-| 本机 PowerPoint 2016+ | 渲染预览图（COM 自动化） |
-| `puppeteer-core` + 本机 Chrome | 仅自检用（devDependency） |
-
-装依赖时若 `NODE_ENV=production`，npm 会跳过 devDependency：
-
-```bash
-npm install --include=dev
-```
+| `puppeteer-core` + 本机 Chrome/Edge | 渲染预览图（无 Office 时的主路径；装了 Office 则走 COM） |
+| 本机 PowerPoint 2016+ | 可选：用它渲染更接近真实放映的预览图（COM 自动化） |
 
 ## 已知边界
 
-- **预览依赖 PowerPoint**：无 Office 的机器只能拿到 pptx（可换 LibreOffice + pdftoppm，替换 `scripts/export.ps1`）。
+- **预览不依赖 Office**：没装 PowerPoint 时用 Chrome/Edge 无头渲染同一份版式（英寸坐标一致），截图即缩略图、`print-to-PDF` 即 PDF；字体度量与图表为近似，**pptx 仍是权威产物**。装了 Office 会优先走 COM。
 - **字体**：默认中文 `Microsoft YaHei`、数字 `Georgia`；模板字体若缺中文会回退。
 - **模板只取风格，不套版式**：要 1:1 复刻别人的版式，需要走 pptx skill 的 unpack/pack 编辑流程。
 - **输出固定 16:9**：4:3 模板会被重新排版。
-- **单实例串行**：PowerPoint COM 不能并发，多人同时点会排队。
+- **单实例串行**：COM 与无头浏览器都不适合并发，多人同时点会排队。
+- **浏览器渲染的边界**：图表刻度/折线平滑、字距为近似绘制；没有 Chrome/Edge 时给可读错误，不会抛 COM 的 `REGDB_E_CLASSNOTREG`。
 - **不做自由排版**：9 种原型，位置由引擎算；要像素级控制改 `lib/slides.js`。

@@ -10,9 +10,7 @@
   },
   "dependencies": {
     "jszip": "^3.10.2",
-    "pptxgenjs": "^4.0.1"
-  },
-  "devDependencies": {
+    "pptxgenjs": "^4.0.1",
     "puppeteer-core": "^25.17.0"
   }
 }
